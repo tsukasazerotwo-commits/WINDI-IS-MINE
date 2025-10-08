@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Love Quiz — For Windi Kartini 💘</title>
+  <style>
+    /* ---------- Base & Fonts ---------- */
+    :root{
+      --pink1:#ffd6e8;
+      --pink2:#ffc0d9;
+      --pink3:#ffb3d1;
+      --accent:#ff4f9a;
+      --soft:#fff6fb;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Poppins", "Comic Sans MS", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(120deg,var(--pink1),var(--pink2),var(--pink3));
+      overflow:hidden;
+      position:relative;
+    }
+
+    /* ---------- Moving gradient background ---------- */
+    .bg{
+      position:fixed; inset:0; z-index:0;
+      background:linear-gradient(120deg,var(--pink1),var(--pink2),var(--pink3));
+      background-size:600% 600%;
+      animation:gradientShift 18s ease-in-out infinite;
+      filter:blur(6px) saturate(1.05);
+      opacity:0.95;
+    }
+    @keyframes gradientShift{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    /* ---------- Glitter overlay (subtle sparkles) ---------- */
+    .glitter{
+      pointer-events:none;
+      position:fixed; inset:0; z-index:1;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,0.16) 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 40%, rgba(255,255,255,0.12) 0 2px, transparent 3px),
+        radial-gradient(circle at 40% 80%, rgba(255,255,255,0.10) 0 2px, transparent 3px);
+      mix-blend-mode:screen;
+      opacity:0.85;
+      animation:glint 6s linear infinite;
+    }
+    @keyframes glint{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+
+    /* ---------- Card / Center UI ---------- */
+    .card{
+      position:relative;
+      z-index:5;
+      width:min(880px,94vw);
+      max-width:920px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,245,250,0.9));
+      border-radius:24px;
+      padding:28px;
+      box-shadow: 0 8px 40px rgba(255,90,150,0.12), 0 2px 10px rgba(0,0,0,0.06);
+      display:flex;
+      gap:26px;
+      align-items:center;
+      justify-content:space-between;
+      overflow:hidden;
+      backdrop-filter: blur(4px) saturate(1.05);
+    }
+
+    /* Left side: teddy & decoration */
+    .left{
+      width:38%;
+      min-width:220px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:14px;
+    }
+    .teddy{
+      width:160px;
+      height:160px;
+      border-radius:18px;
+      object-fit:cover;
+      box-shadow:0 10px 30px rgba(255,20,120,0.12);
+      transition:transform .6s ease, opacity .6s ease;
+      animation:bounce 3s infinite;
+      background:var(--soft);
+      padding:10px;
+    }
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+    .decor{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      font-size:14px;
+      color:var(--accent);
+    }
+
+    /* Right side: question & buttons */
+    .right{
+      width:60%;
+      padding:6px 10px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      align-items:flex-start;
+    }
+
+    .question{
+      font-size:28px;
+      line-height:1.15;
+      color:var(--accent);
+      min-height:64px;
+      font-weight:600;
+      letter-spacing:0.2px;
+      transition:opacity .6s ease, transform .6s ease;
+    }
+    .typing-cursor{border-right:3px solid var(--accent); padding-right:4px}
+
+    .buttons{
+      display:flex;
+      gap:16px;
+      align-items:center;
+    }
+    button{
+      border:0; cursor:pointer;
+      padding:12px 24px;
+      border-radius:999px;
+      font-size:16px;
+      font-weight:600;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    #yes{
+      background:linear-gradient(90deg,var(--accent), #ff77b0);
+      color:white;
+      transform:translateY(0);
+    }
+    #yes:active{transform:scale(.98)}
+    #no{
+      background:transparent;
+      color:var(--accent);
+      border:2px solid rgba(255,79,154,0.14);
+      position:relative;
+    }
+
+    .small-note{font-size:13px;color:#b33473;opacity:.9}
+
+    /* music control stub */
+    .music-control{
+      position:absolute; right:14px; top:12px; z-index:6;
+      background:rgba(255,255,255,0.6);
+      border-radius:10px;
+      padding:6px 10px;
+      font-size:13px;
+      color:var(--accent);
+      display:flex; gap:8px; align-items:center;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    }
+
+    /* confetti container */
+    .confetti{pointer-events:none; position:fixed; inset:0; z-index:9; overflow:hidden}
+
+    /* hearts */
+    .heart{position:fixed; font-size:22px; z-index:3; pointer-events:none}
+
+    /* final screen styling fallback */
+    .final{
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+      min-height:60vh; color:var(--accent);
+    }
+
+    /* responsive */
+    @media (max-width:720px){
+      .card{flex-direction:column; align-items:center; padding:18px}
+      .left{width:100%; order:2}
+      .right{width:100%; order:1}
+      .teddy{width:140px;height:140px}
+      .question{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- animated background & glitter -->
+  <div class="bg"></div>
+  <div class="glitter"></div>
+
+  <!-- confetti + hearts containers -->
+  <div id="hearts"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <!-- top-right music control -->
+  <div class="music-control" id="musicControl" style="display:none">
+    <span id="musicIcon">🎵</span>
+    <button id="toggleMusic" style="background:transparent;border:0;color:var(--accent);cursor:pointer;font-weight:700">Pause</button>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="card" role="main" aria-labelledby="questionLabel">
+    <div class="left">
+      <img id="teddy" class="teddy" src="https://i.imgur.com/Yy4m6W1.png" alt="cute teddy" />
+      <div class="decor">💗 <strong>Sweet surprise</strong> • Made with love</div>
+    </div>
+
+    <div class="right">
+      <div id="question" class="question typing-cursor" aria-live="polite"></div>
+
+      <div class="buttons" id="buttons">
+        <button id="yes">Yes 💕</button>
+        <button id="no">No 😜</button>
+        <div style="width:8px"></div>
+        <div class="small-note">(Only <strong>Yes</strong> listens 💘)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden audio element for dreamy music (royalty-free) -->
+  <audio id="bgMusic" loop crossorigin="anonymous">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_aa1dfd5b40.mp3?filename=romantic-piano-loop-112191.mp3" type="audio/mp3">
+    Your browser does not support the audio element.
+  </audio>
+
+<script>
+/* ==========================
+   Romantic Love Quiz Script
+   - typing effect
+   - steps progression
+   - no-button dodge
+   - pop sound via WebAudio
+   - confetti + hearts
+   - final message: "I love you more, Windi Kartini 💘"
+   ========================== */
+
+const steps = [
+  "Do you love me? 💖",
+  "Are you sure? 🥺",
+  "Do you want to be with me forever? 💞",
+  "Will you be my forever love? 💍"
+];
+
+const teddyImages = [
+  "https://i.imgur.com/Yy4m6W1.png",
+  "https://i.imgur.com/0P5G5pI.png",
+  "https://i.imgur.com/Zv2BzUy.png",
+  "https://i.imgur.com/RCYtfMZ.png"
+];
+
+const questionEl = document.getElementById('question');
+const yesBtn = document.getElementById('yes');
+const noBtn = document.getElementById('no');
+const teddy = document.getElementById('teddy');
+const buttonsWrap = document.getElementById('buttons');
+const bgMusic = document.getElementById('bgMusic');
+const musicControl = document.getElementById('musicControl');
+const toggleMusic = document.getElementById('toggleMusic');
+const heartsContainer = document.getElementById('hearts');
+const confettiContainer = document.getElementById('confetti');
+
+let stepIndex = 0;
+let typingSpeed = 45; // ms per char
+
+// show music control if audio can be used (some browsers require user gesture)
+function initMusicControl(){
+  musicControl.style.display = 'flex';
+  bgMusic.play().then(()=> {
+    toggleMusic.textContent = 'Pause';
+  }).catch(()=> {
+    // autoplay blocked; set control to Play
+    toggleMusic.textContent = 'Play';
+  });
+}
+musicControl.addEventListener('click', (e)=> {
+  // clicking area also toggles; keep simple
+});
+toggleMusic.addEventListener('click', (e)=>{
+  e.stopPropagation();
+  if (bgMusic.paused){
+    bgMusic.play(); toggleMusic.textContent='Pause';
+  } else {
+    bgMusic.pause(); toggleMusic.textContent='Play';
+  }
+});
+
+// add small delay then init music control (so UI shows)
+setTimeout(initMusicControl, 600);
+
+// ---------- Typing effect ----------
+function typeText(text, cb){
+  questionEl.textContent = '';
+  let i = 0;
+  questionEl.classList.add('typing-cursor');
+  function step(){
+    if (i < text.length){
+      questionEl.textContent += text.charAt(i);
+      i++;
+      setTimeout(step, typingSpeed);
+    } else {
+      // remove cursor after short pause
+      setTimeout(()=> questionEl.classList.remove('typing-cursor'), 500);
+      if (cb) cb();
+    }
+  }
+  step();
+}
+
+// initialize first question
+typeText(steps[0]);
+
+// ---------- WebAudio pop sound ----------
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const ac = AudioContext ? new AudioContext() : null;
+
+function playPop(){
+  if (!ac) return;
+  const now = ac.currentTime;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(800, now);
+  o.frequency.exponentialRampToValueAtTime(200, now + 0.12);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.exponentialRampToValueAtTime(0.18, now + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+  o.connect(g); g.connect(ac.destination);
+  o.start(now);
+  o.stop(now + 0.36);
+}
+
+// ---------- No-button dodge ----------
+noBtn.addEventListener('mouseover', ()=> {
+  // move to a random position within viewport, but keep inside card area
+  const padding = 18;
+  const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+  const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+  const btnW = noBtn.offsetWidth;
+  const btnH = noBtn.offsetHeight;
+  const x = Math.random() * (vw - btnW - padding*2) + padding;
+  const y = Math.random() * (vh - btnH - padding*2) + padding;
+  noBtn.style.position = 'fixed';
+  noBtn.style.left = `${x}px`;
+  noBtn.style.top = `${y}px`;
+});
+
+// prevent clicking No easily — if they click, bounce away
+noBtn.addEventListener('click', (e)=>{
+  e.preventDefault();
+  playPop();
+  noBtn.dispatchEvent(new Event('mouseover'));
+});
+
+// ---------- Yes button progression ----------
+yesBtn.addEventListener('click', async ()=>{
+  // ensure audio context resumed on first interaction (for WebAudio)
+  if (ac && ac.state === 'suspended') await ac.resume();
+
+  playPop(); // pop sound
+  // small click feedback
+  yesBtn.animate([{transform:'scale(1)'},{transform:'scale(0.96)'},{transform:'scale(1)'}],{duration:200});
+
+  stepIndex++;
+  if (stepIndex < steps.length){
+    // fade out & in for smoothness
+    fadeOutElements(()=> {
+      teddy.src = teddyImages[stepIndex] || teddyImages[teddyImages.length-1];
+      typeText(steps[stepIndex]);
+      fadeInElements();
+    });
+  } else {
+    // final stage: show "Of course" final choice (special button)
+    showFinalPrompt();
+  }
+});
+
+// fade helpers
+function fadeOutElements(cb){
+  document.querySelector('.card').style.transition = 'opacity .55s ease, transform .55s ease';
+  document.querySelector('.card').style.opacity = '0.14';
+  document.querySelector('.card').style.transform = 'translateY(-8px) scale(.997)';
+  setTimeout(()=> cb && cb(), 380);
+}
+function fadeInElements(){
+  setTimeout(()=>{
+    document.querySelector('.card').style.opacity = '1';
+    document.querySelector('.card').style.transform = 'translateY(0) scale(1)';
+  }, 60);
+}
+
+// ---------- Final prompt & final message ----------
+function showFinalPrompt(){
+  // build small final screen inside body (keeps background, confetti, etc.)
+  const finalHTML = `
+    <div class="card" style="max-width:760px; margin:20px auto; align-items:center;">
+      <div style="display:flex; gap:18px; align-items:center; width:100%; justify-content:center; flex-direction:column; padding:30px 22px">
+        <h1 style="color:var(--accent); font-size:28px; margin:0; text-align:center;">Will you be my forever love? 💍</h1>
+        <div style="display:flex; gap:14px; margin-top:16px; align-items:center">
+          <button id="ofcourse" style="background:linear-gradient(90deg,var(--accent),#ff77b0); color:white; padding:12px 26px; border-radius:999px; font-weight:700; font-size:16px">Of course 💖</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', finalHTML);
+  const ofcourse = document.getElementById('ofcourse');
+  // hide original card to avoid confusion
+  document.querySelector('.card').style.display = 'none';
+
+  ofcourse.addEventListener('click', async ()=>{
+    if (ac && ac.state === 'suspended') await ac.resume();
+    playPop();
+    showFinalMessage();
+  });
+}
+
+function showFinalMessage(){
+  // clear dynamic elements but keep background/overlays
+  document.body.innerHTML = `
+    <div class="bg"></div>
+    <div class="glitter"></div>
+    <div id="hearts" style="pointer-events:none"></div>
+    <div id="confetti" class="confetti"></div>
+
+    <main style="position:relative; z-index:6; display:flex; align-items:center; justify-content:center; min-height:100vh; flex-direction:column; gap:20px; padding:24px">
+      <div class="final">
+        <h1 style="font-size:36px; margin:0; color:var(--accent);">I love you more, Windi Kartini 💘</h1>
+        <img src="https://i.imgur.com/xH3GyeW.png" alt="teddy couple" style="width:200px; border-radius:14px; box-shadow:0 12px 40px rgba(255,20,120,0.12)">
+        <div style="font-size:16px; color:#b33473">Thank you for being you 💞</div>
+      </div>
+    </main>
+  `;
+
+  // start confetti & hearts & final glitter
+  spawnHearts(12);
+  spawnConfetti(160);
+  // gently play a little flourish tone with WebAudio
+  flourish();
+}
+
+// ---------- Confetti ----------
+function spawnConfetti(count=80){
+  const root = document.getElementById('confetti') || confettiContainer;
+  root.innerHTML = '';
+  for (let i=0;i<count;i++){
+    const span = document.createElement('span');
+    span.style.position='absolute';
+    span.style.left = Math.random()*100 + '%';
+    span.style.top = '-10%';
+    span.style.width = (8 + Math.random()*10) + 'px';
+    span.style.height = span.style.width;
+    span.style.background = randomChoice(['#ff69b4','#ffb6c1','#fff0f5','#ff85c1','#ffd6e8']);
+    span.style.opacity = 0.95;
+    span.style.borderRadius = Math.random()>.5 ? '2px' : (Math.random()>.5 ? '50%' : '5px');
+    span.style.transform = `rotate(${Math.random()*360}deg)`;
+    span.style.left = Math.random()*100 + '%';
+    span.style.animation = `fall ${2.6 + Math.random()*2}s linear forwards`;
+    span.style.top = (-10 - Math.random()*20) + 'vh';
+    span.style.zIndex = 9;
+    root.appendChild(span);
+    // remove after done
+    setTimeout(()=> span.remove(), 6000 + Math.random()*1500);
+  }
+}
+
+// ---------- Hearts floating ----------
+function spawnHearts(n=8){
+  for (let i=0;i<n;i++){
+    const d = document.createElement('div');
+    d.className='heart';
+    d.textContent = randomChoice(['💗','💖','💕','❣️']);
+    d.style.left = (10 + Math.random()*80)+'%';
+    d.style.top = (60 + Math.random()*20)+'%';
+    d.style.opacity = (0.6 + Math.random()*0.4);
+    document.body.appendChild(d);
+    d.animate([
+      {transform:'translateY(0) scale(0.9)', opacity:d.style.opacity},
+      {transform:'translateY(-220px) scale(1.2)', opacity:0}
+    ], {duration:4200 + Math.random()*2200, iterations:1, easing:'ease-out'});
+    setTimeout(()=> d.remove(), 4200 + Math.random()*2200 + 200);
+  }
+}
+
+// ---------- small flourish tone for finish ----------
+function flourish(){
+  if (!ac) return;
+  const now = ac.currentTime;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(520, now);
+  o.frequency.exponentialRampToValueAtTime(780, now + 0.25);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+  o.connect(g); g.connect(ac.destination);
+  o.start(now);
+  o.stop(now + 0.9);
+}
+
+// ---------- small helper ----------
+function randomChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+// small recurring floating hearts while quiz runs
+setInterval(()=> {
+  const el = document.createElement('div');
+  el.className = 'heart';
+  el.textContent = randomChoice(['💗','💖']);
+  el.style.left = (Math.random()*92)+'%';
+  el.style.top = (80 + Math.random()*18)+'%';
+  el.style.opacity = 0.8;
+  document.body.appendChild(el);
+  el.animate([{transform:'translateY(0) scale(1)', opacity:0.9},{transform:'translateY(-420px) scale(1.6)', opacity:0}], {duration:6500, easing:'linear'});
+  setTimeout(()=> el.remove(), 6500);
+}, 900);
+
+// Accessibility: keyboard support (Enter to say Yes)
+document.addEventListener('keydown', (e)=>{
+  if (e.key === 'Enter') yesBtn.click();
+  if (e.key === 'Escape') {
+    // small playful escape - move No away
+    noBtn.dispatchEvent(new Event('mouseover'));
+  }
+});
+
+</script>
+</body>
+</html>
